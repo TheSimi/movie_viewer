@@ -5,10 +5,24 @@ import stat
 from const import CACHE_DIR, CACHE_VERSION
 
 
+def _clear_readonly_flag(path: str) -> None:
+    """Windows keeps a read-only attribute that must be cleared before deletion.
+
+    On Linux chmod is not needed here, and setting S_IWUSR would strip the
+    read/execute bits from directories and break shutil.rmtree.
+    """
+    if os.name != "nt":
+        return
+    try:
+        os.chmod(path, stat.S_IWUSR)
+    except OSError:
+        pass
+
+
 def clear_all_cache():
     for filename in os.listdir(CACHE_DIR):
         file_path = os.path.join(CACHE_DIR, filename)
-        os.chmod(file_path, stat.S_IWUSR)
+        _clear_readonly_flag(file_path)
         try:
             if os.path.isfile(file_path) or os.path.islink(file_path):
                 os.unlink(file_path)
@@ -27,7 +41,7 @@ def clean_cache(media_list: dict[type, list]):
     for basename in os.listdir(CACHE_DIR):
         full_path = os.path.join(CACHE_DIR, basename)
         if os.path.isdir(full_path) and full_path not in full_path_list:
-            os.chmod(full_path, stat.S_IWUSR)
+            _clear_readonly_flag(full_path)
             try:
                 shutil.rmtree(full_path)
             except Exception as e:

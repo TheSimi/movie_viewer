@@ -4,7 +4,7 @@ This program makes it easy, accessible, and fun to watch locally stored movies a
 
 ## Usage Notes
 
-The program is only supported on Windows as of now.
+The program is supported on Windows and Linux.
 
 Loading a movie/show for the first time takes a little while because info is fetched from the web. After the initial load, everything is cached and loading should be quick.
 
@@ -44,7 +44,9 @@ Example: say I want all my Star Wars shows under a single folder and have the pr
 
 ### Program setup
 
-Download the program `.zip` file, put it somewhere and unzip it. Open the `.exe` file inside to start the program.
+On Windows, download the program `.zip` file, put it somewhere and unzip it. Open the `.exe` file inside to start the program.
+
+On Linux, either run the program from source with `uv run main.py` or build a standalone folder with `bash scripts/build_prd.sh` and run `dist/movie_viewer/movie_viewer`.
 
 Once open, go to settings and, while on either `Movies` or `Shows`, click `Add Folder` and add your movie/show folder to the list.
 
@@ -69,13 +71,16 @@ Most settings are saved to a `config.json` file when the program closes. If you 
 
 ### Media player notes
 
-As mentioned above, the program currently only supports VLC media player. The media player setting needs to point to the actual VLC `.exe` file - if it doesn't by default, set it manually.
+As mentioned above, the program currently only supports VLC media player. The media player setting needs to point to the actual VLC executable (for example `C:\Program Files\VideoLAN\VLC\vlc.exe` on Windows or `/usr/bin/vlc` on Linux) - if it doesn't by default, set it manually.
 
-Non-VLC players may work, but will be missing features. To try another player, simply point the media player setting to that player's `.exe` file.
+Non-VLC players may work, but will be missing features. To try another player, simply point the media player setting to that player's executable.
 
 ### Cache notes
 
-The cache is stored in the `LOCALAPPDATA` folder, under `movie_viewer\.cache`.
+The cache is stored in the platform's per-user cache folder:
+
+* **Windows** - `%LOCALAPPDATA%\movie_viewer\.cache`
+* **Linux** - `$XDG_CACHE_HOME/movie_viewer/.cache` (or `~/.cache/movie_viewer/.cache` if `XDG_CACHE_HOME` is not set)
 
 ## How to play
 
@@ -135,7 +140,7 @@ The program is made using these tools:
 * **Python** - the main language
 * **UV** - the package manager of choice
 * **PyQt6** - the GUI framework
-* **PyInstaller** - to bundle the program into an easy to use `.exe` file
+* **PyInstaller** - to bundle the program into an easy to use executable
 * **Pillow** - for image loading and editing
 * **Requests** - to fetch info about media from the web (IMDb JSON APIs, Cinemeta, Wikidata, TV Maze)
 * **Ruff** - for linting
@@ -176,7 +181,17 @@ scripts/build_dev.bat
 scripts/build_prd.bat
 ```
 
-The dev script is only slightly different: it builds an `.exe` where you can see the console and logs.
+On Linux, use the shell scripts instead:
+
+```
+bash scripts/build_dev.sh
+```
+
+```
+bash scripts/build_prd.sh
+```
+
+The dev script is only slightly different: it builds an executable where you can see the console and logs.
 
 #### Building script flow
 

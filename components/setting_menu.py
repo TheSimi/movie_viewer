@@ -1,5 +1,4 @@
 import os
-import subprocess
 
 from PyQt6.QtCore import QSize, Qt
 from PyQt6.QtGui import QIcon
@@ -31,6 +30,7 @@ from const import (
     TRASH_ICON_PATH,
 )
 from services.logger import logger
+from utils.platform_utils import IS_WINDOWS, is_vlc, reveal_in_file_manager
 from utils.utils import copy_text
 
 
@@ -157,14 +157,11 @@ class SettingsMenu(QDialog):
         self.update_folder_list()
 
     def _update_speed_row(self):
-        exe_basename = os.path.basename(self.media_player_edit.text())
-        if exe_basename == "vlc.exe":
-            self.speed_container.setVisible(True)
-        else:
-            self.speed_container.setVisible(False)
+        self.speed_container.setVisible(is_vlc(self.media_player_edit.text()))
 
     def _browse_media_player(self):
-        path, _ = QFileDialog.getOpenFileName(self, "Select Media Player exe", "", "Executable Files (*.exe)")
+        file_filter = "Executable Files (*.exe)" if IS_WINDOWS else "All files (*)"
+        path, _ = QFileDialog.getOpenFileName(self, "Select Media Player", "", file_filter)
         if path:
             self.media_player_edit.setText(os.path.normpath(path))
             self.media_player_edit.setCursorPosition(len(path))
@@ -181,10 +178,10 @@ class SettingsMenu(QDialog):
     @staticmethod
     def open_cache_folder():
         try:
-            first_file = os.path.join(CACHE_DIR, os.listdir(CACHE_DIR)[0])
-            subprocess.Popen(f'explorer /select,"{first_file}"')
+            target = os.path.join(CACHE_DIR, os.listdir(CACHE_DIR)[0])
         except IndexError:
-            subprocess.Popen(f'explorer /select,"{CACHE_DIR}"')
+            target = CACHE_DIR
+        reveal_in_file_manager(target)
 
     def switch_type(self):
         self.current_type = self.type_selector.currentText()

@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from const import CACHE_DIR, MEDIA_PLAYER, UNKNOWN_POSTER
 from services.api_client import ApiClient, MediaId
 from services.logger import logger
+from utils.platform_utils import is_vlc as is_vlc_player
 
 
 class Media(BaseModel, abc.ABC):
@@ -136,7 +137,7 @@ class Media(BaseModel, abc.ABC):
 
     @staticmethod
     def is_vlc(media_player: str) -> bool:
-        return os.path.basename(media_player).lower() in ["vlc", "vlc.exe"]
+        return is_vlc_player(media_player)
 
     @classmethod
     def from_cache(cls, path: str) -> "Media":

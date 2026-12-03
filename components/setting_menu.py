@@ -30,7 +30,7 @@ from const import (
     TRASH_ICON_PATH,
 )
 from services.logger import logger
-from utils.platform_utils import IS_WINDOWS, is_vlc, open_path
+from utils.file_utils import IS_WINDOWS, is_path_vlc, open_path
 from utils.utils import copy_text
 
 
@@ -157,7 +157,7 @@ class SettingsMenu(QDialog):
         self.update_folder_list()
 
     def _update_speed_row(self):
-        self.speed_container.setVisible(is_vlc(self.media_player_edit.text()))
+        self.speed_container.setVisible(is_path_vlc(self.media_player_edit.text()))
 
     def _browse_media_player(self):
         file_filter = "Executable Files (*.exe)" if IS_WINDOWS else "All files (*)"

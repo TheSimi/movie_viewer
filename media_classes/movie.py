@@ -10,7 +10,8 @@ from pydantic import Field, field_validator, model_validator
 from const import MEDIA_PLAYER, SUBTITLE_EXTENTIONS, VIDEO_EXTENTIONS
 from media_classes.media import Media
 from services.logger import logger
-from utils.platform_utils import build_player_command, has_extension, open_path, reveal_in_file_manager
+from utils.file_utils import has_extension, open_in_file_manager, open_path
+from utils.utils import build_player_command
 
 
 class Movie(Media):
@@ -162,7 +163,7 @@ class Movie(Media):
                     f"Opening movie folder {self.path} because the media player {media_player} is not VLC and not supported for playing folders"
                 )
                 first_file = os.path.join(self.path, files_list[0])
-                reveal_in_file_manager(first_file)
+                open_in_file_manager(first_file)
 
     def _play_folder_with_vlc(self, files_list: list[str], media_player: str, speed: float) -> None:
         """
@@ -222,7 +223,7 @@ class Movie(Media):
             return
         if self.is_file:
             logger.info(f"Opening movie file {self.path} in explorer")
-            reveal_in_file_manager(self.path)
+            open_in_file_manager(self.path)
         else:
             logger.info(f"Opening movie folder {self.path} in explorer")
             files_list = os.listdir(self.path)
@@ -231,7 +232,7 @@ class Movie(Media):
             except IndexError:
                 logger.warning(f"Folder {self.path} is empty")
                 file = self.path
-            reveal_in_file_manager(file)
+            open_in_file_manager(file)
 
     def remove_media(self) -> None:
         if self.is_file:

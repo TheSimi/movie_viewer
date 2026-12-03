@@ -1,12 +1,11 @@
 import json
 import os
-import shutil
 import sys
 from typing import Any
 
 from PIL import Image, ImageDraw, ImageFont
 
-from utils.platform_utils import find_vlc, get_cache_dir
+from utils.file_utils import find_vlc, get_cache_dir
 
 
 def get_resource_path(relative_path: str) -> str:
@@ -44,15 +43,7 @@ PLAY_SPEED: float = CONFIG.get("speed", 1.0)  # pyright: ignore[reportAssignment
 CACHE_DIR = get_cache_dir()
 CACHE_VERSION = "0.2.2"
 
-
-def _resolve_media_player(configured: Any) -> str:
-    if isinstance(configured, str) and configured:
-        if os.path.exists(configured) or shutil.which(configured):
-            return configured
-    return DEFAULT_VLC_PATH or "vlc"
-
-
-MEDIA_PLAYER: str = _resolve_media_player(CONFIG.get("media_player", DEFAULT_VLC_PATH))  # pyright: ignore[reportAssignmentType]
+MEDIA_PLAYER: str = CONFIG.get("media_player") or DEFAULT_VLC_PATH or "vlc"
 
 VIDEO_EXTENTIONS = (
     ".avi",

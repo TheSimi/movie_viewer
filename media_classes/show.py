@@ -10,7 +10,8 @@ from pydantic import Field, field_validator, model_validator
 from const import MEDIA_PLAYER
 from media_classes.media import Media
 from services.logger import logger
-from utils.platform_utils import build_player_command, open_path, reveal_in_file_manager
+from utils.file_utils import open_in_file_manager, open_path
+from utils.utils import build_player_command
 
 
 class Show(Media):
@@ -209,7 +210,7 @@ class Show(Media):
             except IndexError:
                 logger.warning(f"No files in show folder {self.path}")
                 file = self.path
-            reveal_in_file_manager(file)
+            open_in_file_manager(file)
 
     def open_in_explorer(self) -> None:
         if not os.path.exists(self.path):
@@ -221,7 +222,7 @@ class Show(Media):
         except IndexError:
             logger.warning(f"Show folder {self.path} is empty")
             file = self.path
-        reveal_in_file_manager(file)
+        open_in_file_manager(file)
 
     def remove_watched_folder(self) -> None:
         if os.path.exists(os.path.join(self.path, "watched")):

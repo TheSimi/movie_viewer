@@ -44,9 +44,7 @@ Example: say I want all my Star Wars shows under a single folder and have the pr
 
 ### Program setup
 
-On Windows, download the program `.zip` file, put it somewhere and unzip it. Open the `.exe` file inside to start the program.
-
-On Linux, either run the program from source with `uv run main.py` or build a standalone folder with `bash scripts/build_prd.sh` and run `dist/movie_viewer/movie_viewer`.
+Download the program `.zip` file, put it somewhere and unzip it. Open the `.exe` file inside to start the program.
 
 Once open, go to settings and, while on either `Movies` or `Shows`, click `Add Folder` and add your movie/show folder to the list.
 
@@ -80,7 +78,7 @@ Non-VLC players may work, but will be missing features. To try another player, s
 The cache is stored in the platform's per-user cache folder:
 
 * **Windows** - `%LOCALAPPDATA%\movie_viewer\.cache`
-* **Linux** - `$XDG_CACHE_HOME/movie_viewer/.cache` (or `~/.cache/movie_viewer/.cache` if `XDG_CACHE_HOME` is not set)
+* **Linux** - `~/.cache/movie_viewer/.cache`
 
 ## How to play
 
@@ -171,24 +169,14 @@ uv run pre-commit install
 
 ### Building locally
 
-Clone the repository, open it in `cmd` and run either one of these (replace `.bat` with `.ps1` to run in PowerShell):
+Clone the repository, open it in `cmd` and run either one of these (replace `.bat` with `.ps1` to run in PowerShell, or use the `.sh` scripts if on linux):
 
 ```
-scripts/build_dev.bat
-```
-
-```
-scripts/build_prd.bat
-```
-
-On Linux, use the shell scripts instead:
-
-```
-bash scripts/build_dev.sh
+./scripts/build_dev.bat
 ```
 
 ```
-bash scripts/build_prd.sh
+./scripts/build_prd.bat
 ```
 
 The dev script is only slightly different: it builds an executable where you can see the console and logs.
@@ -197,7 +185,7 @@ The dev script is only slightly different: it builds an executable where you can
 
 1. downloading / verifying download of uv via pip
 2. downloading / syncing dependencies via uv
-3. removing old build and dist folders if they exist
+3. asking whether to remove the old build and dist folders, and removing them if confirmed
 4. using pyinstaller to build the `.exe` into the `dist/movie_viewer/` folder
 5. copying `config.json` if it exists into the `dist/movie_viewer/_internal/` folder
 

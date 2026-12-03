@@ -1,22 +1,8 @@
 import os
 import shutil
-import stat
 
 from const import CACHE_DIR, CACHE_VERSION
-
-
-def _clear_readonly_flag(path: str) -> None:
-    """Windows keeps a read-only attribute that must be cleared before deletion.
-
-    On Linux chmod is not needed here, and setting S_IWUSR would strip the
-    read/execute bits from directories and break shutil.rmtree.
-    """
-    if os.name != "nt":
-        return
-    try:
-        os.chmod(path, stat.S_IWUSR)
-    except OSError:
-        pass
+from utils.file_utils import _clear_readonly_flag
 
 
 def clear_all_cache():

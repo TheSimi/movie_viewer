@@ -1,14 +1,14 @@
 import os
 import shutil
-import stat
 
 from const import CACHE_DIR, CACHE_VERSION
+from utils.file_utils import _clear_readonly_flag
 
 
 def clear_all_cache():
     for filename in os.listdir(CACHE_DIR):
         file_path = os.path.join(CACHE_DIR, filename)
-        os.chmod(file_path, stat.S_IWUSR)
+        _clear_readonly_flag(file_path)
         try:
             if os.path.isfile(file_path) or os.path.islink(file_path):
                 os.unlink(file_path)
@@ -27,7 +27,7 @@ def clean_cache(media_list: dict[type, list]):
     for basename in os.listdir(CACHE_DIR):
         full_path = os.path.join(CACHE_DIR, basename)
         if os.path.isdir(full_path) and full_path not in full_path_list:
-            os.chmod(full_path, stat.S_IWUSR)
+            _clear_readonly_flag(full_path)
             try:
                 shutil.rmtree(full_path)
             except Exception as e:

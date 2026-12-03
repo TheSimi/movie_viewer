@@ -1,9 +1,11 @@
 import json
 import os
 import sys
-from typing import Any, cast
+from typing import Any
 
 from PIL import Image, ImageDraw, ImageFont
+
+from utils.file_utils import find_vlc, get_cache_dir
 
 
 def get_resource_path(relative_path: str) -> str:
@@ -16,22 +18,12 @@ def get_resource_path(relative_path: str) -> str:
 
 CONFIG_PATH = get_resource_path("config.json")
 
-DEFAULT_VLC_PATH = next(
-    (
-        path
-        for path in [
-            r"C:\Program Files\VideoLAN\VLC\vlc.exe",
-            r"C:\Program Files (x86)\VideoLAN\VLC\vlc.exe",
-        ]
-        if os.path.exists(path)
-    ),
-    None,
-)
+DEFAULT_VLC_PATH = find_vlc()
 
 DEFAULT_CONFIG: dict[str, Any] = {
     "movie_folders": [],
     "show_folders": [],
-    "media_player": DEFAULT_VLC_PATH,
+    "media_player": DEFAULT_VLC_PATH or "vlc",
     "speed": 1.0,
 }
 
@@ -48,10 +40,10 @@ MOVIE_FOLDERS: list[str] = CONFIG.get("movie_folders", [])  # pyright: ignore[re
 SHOW_FOLDERS: list[str] = CONFIG.get("show_folders", [])  # pyright: ignore[reportAssignmentType]
 PLAY_SPEED: float = CONFIG.get("speed", 1.0)  # pyright: ignore[reportAssignmentType]
 
-CACHE_DIR = os.path.join(cast(str, os.getenv("LOCALAPPDATA")), "movie_viewer", ".cache")
+CACHE_DIR = get_cache_dir()
 CACHE_VERSION = "0.2.2"
 
-MEDIA_PLAYER: str = CONFIG.get("media_player", "vlc")  # pyright: ignore[reportAssignmentType]
+MEDIA_PLAYER: str = CONFIG.get("media_player") or DEFAULT_VLC_PATH or "vlc"
 
 VIDEO_EXTENTIONS = (
     ".avi",

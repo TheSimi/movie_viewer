@@ -1,5 +1,6 @@
 import json
 import os
+from pathlib import Path
 
 from PyQt6.QtWidgets import QApplication
 
@@ -28,8 +29,8 @@ def main():
 
     with open(STYLESHEET_PATH) as f:
         qss: str = f.read()
-    qss = qss.replace("{{ UP_ARROW_PATH }}", SPIN_UP_ARROW_PATH.replace("\\", "/"))
-    qss = qss.replace("{{ DOWN_ARROW_PATH }}", SPIN_DOWN_ARROW_PATH.replace("\\", "/"))
+    qss = qss.replace("{{ UP_ARROW_PATH }}", Path(SPIN_UP_ARROW_PATH).as_posix())
+    qss = qss.replace("{{ DOWN_ARROW_PATH }}", Path(SPIN_DOWN_ARROW_PATH).as_posix())
     app.setStyleSheet(qss)
 
     win = MainGUIWindow(movie_folders=MOVIE_FOLDERS, show_folders=SHOW_FOLDERS)

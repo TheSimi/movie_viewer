@@ -4,7 +4,7 @@ This program makes it easy, accessible, and fun to watch locally stored movies a
 
 ## Usage Notes
 
-The program is only supported on Windows as of now.
+The program is supported on Windows and Linux.
 
 Loading a movie/show for the first time takes a little while because info is fetched from the web. After the initial load, everything is cached and loading should be quick.
 
@@ -69,13 +69,16 @@ Most settings are saved to a `config.json` file when the program closes. If you 
 
 ### Media player notes
 
-As mentioned above, the program currently only supports VLC media player. The media player setting needs to point to the actual VLC `.exe` file - if it doesn't by default, set it manually.
+As mentioned above, the program currently only supports VLC media player. The media player setting needs to point to the actual VLC executable (for example `C:\Program Files\VideoLAN\VLC\vlc.exe` on Windows or `/usr/bin/vlc` on Linux) - if it doesn't by default, set it manually.
 
-Non-VLC players may work, but will be missing features. To try another player, simply point the media player setting to that player's `.exe` file.
+Non-VLC players may work, but will be missing features. To try another player, simply point the media player setting to that player's executable.
 
 ### Cache notes
 
-The cache is stored in the `LOCALAPPDATA` folder, under `movie_viewer\.cache`.
+The cache is stored in the platform's per-user cache folder:
+
+* **Windows** - `%LOCALAPPDATA%\movie_viewer\.cache`
+* **Linux** - `~/.cache/movie_viewer/.cache`
 
 ## How to play
 
@@ -135,7 +138,7 @@ The program is made using these tools:
 * **Python** - the main language
 * **UV** - the package manager of choice
 * **PyQt6** - the GUI framework
-* **PyInstaller** - to bundle the program into an easy to use `.exe` file
+* **PyInstaller** - to bundle the program into an easy to use executable
 * **Pillow** - for image loading and editing
 * **Requests** - to fetch info about media from the web (IMDb JSON APIs, Cinemeta, Wikidata, TV Maze)
 * **Ruff** - for linting
@@ -166,23 +169,23 @@ uv run pre-commit install
 
 ### Building locally
 
-Clone the repository, open it in `cmd` and run either one of these (replace `.bat` with `.ps1` to run in PowerShell):
+Clone the repository, open it in `cmd` and run either one of these (replace `.bat` with `.ps1` to run in PowerShell, or use the `.sh` scripts if on linux):
 
 ```
-scripts/build_dev.bat
+./scripts/build_dev.bat
 ```
 
 ```
-scripts/build_prd.bat
+./scripts/build_prd.bat
 ```
 
-The dev script is only slightly different: it builds an `.exe` where you can see the console and logs.
+The dev script is only slightly different: it builds an executable where you can see the console and logs.
 
 #### Building script flow
 
 1. downloading / verifying download of uv via pip
 2. downloading / syncing dependencies via uv
-3. removing old build and dist folders if they exist
+3. asking whether to remove the old build and dist folders, and removing them if confirmed
 4. using pyinstaller to build the `.exe` into the `dist/movie_viewer/` folder
 5. copying `config.json` if it exists into the `dist/movie_viewer/_internal/` folder
 

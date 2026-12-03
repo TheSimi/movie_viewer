@@ -10,6 +10,8 @@ from pydantic import Field, field_validator, model_validator
 from const import MEDIA_PLAYER, SUBTITLE_EXTENTIONS, VIDEO_EXTENTIONS
 from media_classes.media import Media
 from services.logger import logger
+from utils.file_utils import has_extension, open_in_file_manager, open_path
+from utils.utils import build_player_command
 
 
 class Movie(Media):
@@ -96,7 +98,7 @@ class Movie(Media):
                     media_list.append(new_instance)
                 else:
                     media_list.extend(cls.from_folder(full_path))
-            elif os.path.isfile(full_path) and full_path.endswith(VIDEO_EXTENTIONS):
+            elif os.path.isfile(full_path) and has_extension(full_path, VIDEO_EXTENTIONS):
                 if os.path.exists(cache_path):
                     new_instance = cls.from_cache(cache_path)
                 else:
@@ -146,12 +148,12 @@ class Movie(Media):
         if self.is_file:
             logger.info(f"Playing movie file {self.path} with {media_player} at speed {speed}")
             if self.is_vlc(media_player):
-                subprocess.Popen(f'"{media_player}" "{self.path}" --rate={speed} --play-and-exit')
+                subprocess.Popen(build_player_command(media_player, [self.path], speed))
             else:
                 logger.warning(
-                    f"Playing movie file {self.path} with windows default player without speed control, because the given media player is not VLC"
+                    f"Playing movie file {self.path} with the system default player without speed control, because the given media player is not VLC"
                 )
-                os.startfile(self.path)
+                open_path(self.path)
         else:
             files_list = os.listdir(self.path)
             if self.is_vlc(media_player):
@@ -161,7 +163,7 @@ class Movie(Media):
                     f"Opening movie folder {self.path} because the media player {media_player} is not VLC and not supported for playing folders"
                 )
                 first_file = os.path.join(self.path, files_list[0])
-                subprocess.Popen(f'explorer /select,"{first_file}"')
+                open_in_file_manager(first_file)
 
     def _play_folder_with_vlc(self, files_list: list[str], media_player: str, speed: float) -> None:
         """
@@ -171,17 +173,14 @@ class Movie(Media):
         """
         video_file_list = []
         for file in files_list:
-            if file.endswith(VIDEO_EXTENTIONS):
+            if has_extension(file, VIDEO_EXTENTIONS):
                 video_file_list.append(file)
         if len(video_file_list) == 1:
             self._play_file_with_subtitles_vlc(files_list, media_player, speed, video_file_list[0])
         else:
             logger.info(f"Playing movie files {video_file_list} with {media_player} at speed {speed} as a playlist")
-            command = f'"{media_player}" '
-            for video in video_file_list:
-                command += f'"{os.path.join(self.path, video)}" '
-            command += f"--rate={speed} --play-and-exit"
-            subprocess.Popen(command)
+            video_paths = [os.path.join(self.path, video) for video in video_file_list]
+            subprocess.Popen(build_player_command(media_player, video_paths, speed))
 
     def _play_file_with_subtitles_vlc(self, files_list: list, media_player: str, speed: float, video_file: str) -> None:
         """
@@ -193,7 +192,7 @@ class Movie(Media):
         sub_file = None
         subtitle_file_list = []
         for file in files_list:
-            if file.endswith(SUBTITLE_EXTENTIONS):
+            if has_extension(file, SUBTITLE_EXTENTIONS):
                 subtitle_file_list.append(file)
 
         if len(subtitle_file_list) == 1:
@@ -208,11 +207,10 @@ class Movie(Media):
         logger.info(
             f"Playing movie file {video_file} with subtitle file {sub_file} using {media_player} at speed {speed}"
         )
-        command = f'"{media_player}" "{os.path.join(self.path, video_file)}" '
+        paths = [os.path.join(self.path, video_file)]
         if sub_file is not None:
-            command += f'"{os.path.join(self.path, sub_file)}" '
-        command += f"--rate={speed} --play-and-exit"
-        subprocess.Popen(command)
+            paths.append(os.path.join(self.path, sub_file))
+        subprocess.Popen(build_player_command(media_player, paths, speed))
 
     def open_in_explorer(self) -> None:
         """
@@ -225,7 +223,7 @@ class Movie(Media):
             return
         if self.is_file:
             logger.info(f"Opening movie file {self.path} in explorer")
-            subprocess.Popen(f'explorer /select,"{self.path}"')
+            open_in_file_manager(self.path)
         else:
             logger.info(f"Opening movie folder {self.path} in explorer")
             files_list = os.listdir(self.path)
@@ -234,7 +232,7 @@ class Movie(Media):
             except IndexError:
                 logger.warning(f"Folder {self.path} is empty")
                 file = self.path
-            subprocess.Popen(f'explorer /select,"{file}"')
+            open_in_file_manager(file)
 
     def remove_media(self) -> None:
         if self.is_file:

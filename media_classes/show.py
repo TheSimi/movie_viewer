@@ -10,6 +10,8 @@ from pydantic import Field, field_validator, model_validator
 from const import MEDIA_PLAYER
 from media_classes.media import Media
 from services.logger import logger
+from utils.file_utils import open_in_file_manager, open_path
+from utils.utils import build_player_command
 
 
 class Show(Media):
@@ -143,12 +145,12 @@ class Show(Media):
 
         logger.info(f"Playing episode {episode_name} of show {self.name} with {media_player} at speed {speed}")
         if self.is_vlc(media_player):
-            subprocess.Popen(f'"{media_player}" "{episode_path}" --rate={speed} --play-and-exit')
+            subprocess.Popen(build_player_command(media_player, [episode_path], speed))
         else:
             logger.warning(
-                f"Playing episode {episode_name} of show {self.name} with windows default player without speed control"
+                f"Playing episode {episode_name} of show {self.name} with the system default player without speed control"
             )
-            os.startfile(episode_path)
+            open_path(episode_path)
 
     def toggle_watched(self, episode_name: str) -> None:
         episode_in_main = os.path.join(self.path, episode_name)
@@ -195,12 +197,12 @@ class Show(Media):
             current_episode = os.path.join(self.path, "watched", current_episode)
             logger.info(f"Playing episode {current_episode} of show {self.name} with {media_player} at speed {speed}")
             if self.is_vlc(media_player):
-                subprocess.Popen(f'"{media_player}" "{current_episode}" --rate={speed} --play-and-exit')
+                subprocess.Popen(build_player_command(media_player, [current_episode], speed))
             else:
                 logger.warning(
-                    f"Playing episode {current_episode} of show {self.name} with windows default player without speed control, because the given media player is not VLC"
+                    f"Playing episode {current_episode} of show {self.name} with the system default player without speed control, because the given media player is not VLC"
                 )
-                os.startfile(current_episode)
+                open_path(current_episode)
         else:
             logger.warning(f"No episodes found for show {self.name} in path {self.path}, opening folder instead")
             try:
@@ -208,7 +210,7 @@ class Show(Media):
             except IndexError:
                 logger.warning(f"No files in show folder {self.path}")
                 file = self.path
-            subprocess.Popen(f'explorer /select,"{file}"')
+            open_in_file_manager(file)
 
     def open_in_explorer(self) -> None:
         if not os.path.exists(self.path):
@@ -220,7 +222,7 @@ class Show(Media):
         except IndexError:
             logger.warning(f"Show folder {self.path} is empty")
             file = self.path
-        subprocess.Popen(f'explorer /select,"{file}"')
+        open_in_file_manager(file)
 
     def remove_watched_folder(self) -> None:
         if os.path.exists(os.path.join(self.path, "watched")):

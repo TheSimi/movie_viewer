@@ -5,6 +5,8 @@ import shutil
 import subprocess
 import sys
 
+from services.logger import logger
+
 IS_WINDOWS = sys.platform.startswith("win")
 IS_LINUX = sys.platform.startswith("linux")
 
@@ -45,7 +47,8 @@ def find_vlc() -> str | None:
 def is_vlc(media_player: str | None) -> bool:
     if not media_player:
         return False
-    return os.path.basename(media_player).lower() in ("vlc", "vlc.exe")
+    # Replace backslashes so Windows-style paths are recognized on Linux too.
+    return os.path.basename(media_player.replace("\\", "/")).lower() in ("vlc", "vlc.exe")
 
 
 def has_extension(filename: str, extensions: tuple[str, ...]) -> bool:
@@ -62,6 +65,14 @@ def build_player_command(media_player: str, files: list[str], speed: float) -> l
     return command
 
 
+def _xdg_open(path: str) -> None:
+    """Open a path with xdg-open, warning instead of crashing if it is missing."""
+    if shutil.which("xdg-open"):
+        subprocess.Popen(["xdg-open", path])
+        return
+    logger.warning(f"xdg-open was not found, cannot open {path}")
+
+
 def open_path(path: str) -> None:
     """Open a file or folder with the system default application."""
     if IS_WINDOWS:
@@ -69,7 +80,7 @@ def open_path(path: str) -> None:
         if startfile is not None:
             startfile(path)
             return
-    subprocess.Popen(["xdg-open", path])
+    _xdg_open(path)
 
 
 def reveal_in_file_manager(path: str) -> None:
@@ -81,4 +92,4 @@ def reveal_in_file_manager(path: str) -> None:
     # Linux file managers have no portable "select this file" command, so open
     # the containing folder instead.
     target = path if os.path.isdir(path) else os.path.dirname(path)
-    subprocess.Popen(["xdg-open", target or path])
+    _xdg_open(target or path)

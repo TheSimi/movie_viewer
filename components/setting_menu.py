@@ -30,7 +30,7 @@ from const import (
     TRASH_ICON_PATH,
 )
 from services.logger import logger
-from utils.platform_utils import IS_WINDOWS, is_vlc, reveal_in_file_manager
+from utils.platform_utils import IS_WINDOWS, is_vlc, open_path
 from utils.utils import copy_text
 
 
@@ -177,11 +177,7 @@ class SettingsMenu(QDialog):
 
     @staticmethod
     def open_cache_folder():
-        try:
-            target = os.path.join(CACHE_DIR, os.listdir(CACHE_DIR)[0])
-        except IndexError:
-            target = CACHE_DIR
-        reveal_in_file_manager(target)
+        open_path(CACHE_DIR)
 
     def switch_type(self):
         self.current_type = self.type_selector.currentText()
